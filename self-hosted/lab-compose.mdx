@@ -11,7 +11,7 @@ import LabComposeSteps from "/snippets/lab-compose-steps.mdx";
 
 Connected lab path: single-node Docker Compose under `apps/self-hosted/`. This is the **Hub-pull** installer. It is not air-gap. It is not Helm. It is not a timed drill. There is **no** bring-up / health wrapper script — use `docker compose` as below.
 
-Cite, do not duplicate the full runbook: portal [`apps/self-hosted/LAB-INSTALL.md`](https://github.com/Nemesis-Technologies/portal/blob/main/apps/self-hosted/LAB-INSTALL.md) on `main` (NMS-80 / [ADR-0062](https://github.com/Nemesis-Technologies/portal/blob/main/docs/ADR-0062-lab-compose-installer.md)). File: [`compose.yaml`](https://github.com/Nemesis-Technologies/portal/blob/main/apps/self-hosted/compose.yaml). Token prefixes: [ADR-0077](https://github.com/Nemesis-Technologies/portal/blob/main/docs/ADR-0077-token-prefix-migration-mj.md).
+Cite, do not duplicate the full runbook: portal [`apps/self-hosted/LAB-INSTALL.md`](https://github.com/majutsusec/portal/blob/main/apps/self-hosted/LAB-INSTALL.md) on `main` (NMS-80 / [ADR-0062](https://github.com/majutsusec/portal/blob/main/docs/ADR-0062-lab-compose-installer.md)). File: [`compose.yaml`](https://github.com/majutsusec/portal/blob/main/apps/self-hosted/compose.yaml). Token prefixes: [ADR-0077](https://github.com/majutsusec/portal/blob/main/docs/ADR-0077-token-prefix-migration-mj.md).
 
 <Warning>
   **Hub-pull compose ≠ air-gap.** This file pulls `postgres:17` and builds from Dockerfiles. Closed-network operators use [Air-gap pack](/self-hosted/air-gap). Do not treat a successful `docker compose up --build` as an IL bring-up.
