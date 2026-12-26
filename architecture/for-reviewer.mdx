@@ -44,7 +44,7 @@ The browser never talks to the engine or the target database.
 4. When the image linked `StartScan`, the worker calls the engine with short-lived connect material. It never logs a DSN.
 5. Findings flow worker → portal. Credentials do not.
 
-Lab-worker tokens default to org-scoped `mjlw_` (legacy `nmlw_` remains accepted during the 180-day dual-accept window; see portal [ADR-0077](https://github.com/Nemesis-Technologies/portal/blob/main/docs/ADR-0077-token-prefix-migration-mj.md)). This lab installer does **not** run customer-network `mjsp_` / `nmsp_`. Lab-worker credentials refuse non-lab assets and RDS unwrap. Dual refuse stays.
+Lab-worker tokens default to org-scoped `mjlw_` (legacy `nmlw_` remains accepted during the 180-day dual-accept window; see portal [ADR-0077](https://github.com/majutsusec/portal/blob/main/docs/ADR-0077-token-prefix-migration-mj.md)). This lab installer does **not** run customer-network `mjsp_` / `nmsp_`. Lab-worker credentials refuse non-lab assets and RDS unwrap. Dual refuse stays.
 
 ## Vault
 
@@ -83,9 +83,9 @@ Wave-1 ISSO demo and this documentation set are the **Postgres 16 STIG pack** th
 
 All links point to portal `main`:
 
-- Portal install: [`LAB-INSTALL.md`](https://github.com/Nemesis-Technologies/portal/blob/main/apps/self-hosted/LAB-INSTALL.md), [`HELM-INSTALL.md`](https://github.com/Nemesis-Technologies/portal/blob/main/apps/self-hosted/HELM-INSTALL.md).
-- Token prefixes and dual-accept: [`docs/ADR-0077-token-prefix-migration-mj.md`](https://github.com/Nemesis-Technologies/portal/blob/main/docs/ADR-0077-token-prefix-migration-mj.md).
-- CKL: [`docs/ADR-0035-ckl-portal-export.md`](https://github.com/Nemesis-Technologies/portal/blob/main/docs/ADR-0035-ckl-portal-export.md).
-- Waivers: [`docs/ADR-0014-poam-waiver.md`](https://github.com/Nemesis-Technologies/portal/blob/main/docs/ADR-0014-poam-waiver.md).
-- Classify role honesty: [`docs/runbooks/nms-classify-sample-lab-role.md`](https://github.com/Nemesis-Technologies/portal/blob/main/docs/runbooks/nms-classify-sample-lab-role.md).
+- Portal install: [`LAB-INSTALL.md`](https://github.com/majutsusec/portal/blob/main/apps/self-hosted/LAB-INSTALL.md), [`HELM-INSTALL.md`](https://github.com/majutsusec/portal/blob/main/apps/self-hosted/HELM-INSTALL.md).
+- Token prefixes and dual-accept: [`docs/ADR-0077-token-prefix-migration-mj.md`](https://github.com/majutsusec/portal/blob/main/docs/ADR-0077-token-prefix-migration-mj.md).
+- CKL: [`docs/ADR-0035-ckl-portal-export.md`](https://github.com/majutsusec/portal/blob/main/docs/ADR-0035-ckl-portal-export.md).
+- Waivers: [`docs/ADR-0014-poam-waiver.md`](https://github.com/majutsusec/portal/blob/main/docs/ADR-0014-poam-waiver.md).
+- Classify role honesty: [`docs/runbooks/nms-classify-sample-lab-role.md`](https://github.com/majutsusec/portal/blob/main/docs/runbooks/nms-classify-sample-lab-role.md).
 - Internal handbook architecture pages (`docs-internal` `architecture/planes.mdx`, `architecture/trust.mdx`) were used only as a customer-voice summary. They are not republished here.

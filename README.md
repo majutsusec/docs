@@ -58,7 +58,7 @@ Favicon uses the same mark as the internal handbook (`docs-internal` `favicon.sv
 
 ## Sources of truth
 
-Cited against portal `main` ([`Nemesis-Technologies/portal`](https://github.com/Nemesis-Technologies/portal/tree/main)):
+Cited against portal `main` ([`majutsusec/portal`](https://github.com/majutsusec/portal/tree/main)):
 
 - Lab compose install: `apps/self-hosted/LAB-INSTALL.md` (NMS-80 / ADR-0062)
 - Helm / n-1 notes: `apps/self-hosted/HELM-INSTALL.md`

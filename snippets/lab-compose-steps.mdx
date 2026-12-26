@@ -3,7 +3,7 @@ Work only under `apps/self-hosted/` after you clone portal `main`.
 <Steps>
   <Step title="Clone portal and enter the installer directory">
     ```bash
-    git clone https://github.com/Nemesis-Technologies/portal.git
+    git clone https://github.com/majutsusec/portal.git
     cd portal/apps/self-hosted
     ```
   </Step>
@@ -54,7 +54,7 @@ Work only under `apps/self-hosted/` after you clone portal `main`.
     ./mint-lab-worker.sh "$OWNER_EMAIL" "$OWNER_PASSWORD"
     ```
 
-    Pass the Owner email and password you created at signup — do not commit them. The helper ([`mint-lab-worker.sh`](https://github.com/Nemesis-Technologies/portal/blob/main/apps/self-hosted/mint-lab-worker.sh)) signs in, POSTs `/api/control-plane/lab-worker-credentials` with `{"name":"lab-node"}`, writes `MAJUTSU_LAB_WORKER_TOKEN` + `LAB_WORKER_ORG_ID` into `.env`, and recreates the lab-worker. Default mint starts with `mjlw_` and is shown once; legacy `nmlw_` remains accepted during the 180-day dual-accept window (or POST `{"name":"lab-node","alternate":true}` for older pre-dual-accept packs). Export `GH_TOKEN` first; the helper refuses to build without it.
+    Pass the Owner email and password you created at signup — do not commit them. The helper ([`mint-lab-worker.sh`](https://github.com/majutsusec/portal/blob/main/apps/self-hosted/mint-lab-worker.sh)) signs in, POSTs `/api/control-plane/lab-worker-credentials` with `{"name":"lab-node"}`, writes `MAJUTSU_LAB_WORKER_TOKEN` + `LAB_WORKER_ORG_ID` into `.env`, and recreates the lab-worker. Default mint starts with `mjlw_` and is shown once; legacy `nmlw_` remains accepted during the 180-day dual-accept window (or POST `{"name":"lab-node","alternate":true}` for older pre-dual-accept packs). Export `GH_TOKEN` first; the helper refuses to build without it.
   </Step>
   <Step title="Verify pull">
     ```bash

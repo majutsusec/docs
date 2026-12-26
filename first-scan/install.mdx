@@ -13,9 +13,9 @@ Default lab path: single-node Docker Compose. Optional path: first Helm chart **
 
 Cite, do not duplicate:
 
-- Compose: portal [`apps/self-hosted/LAB-INSTALL.md`](https://github.com/Nemesis-Technologies/portal/blob/main/apps/self-hosted/LAB-INSTALL.md) on `main` (NMS-80 / ADR-0062).
-- Helm: portal [`apps/self-hosted/HELM-INSTALL.md`](https://github.com/Nemesis-Technologies/portal/blob/main/apps/self-hosted/HELM-INSTALL.md) on `main` (NMS-195 / ADR-0068). Honest n-1 notes live in sibling `HELM-UPGRADE.md` — this is the first chart; there is no prior Helm revision.
-- Token prefixes: portal [`docs/ADR-0077-token-prefix-migration-mj.md`](https://github.com/Nemesis-Technologies/portal/blob/main/docs/ADR-0077-token-prefix-migration-mj.md) (`mjlw_` default, legacy `nmlw_` accepted for at least 180 days).
+- Compose: portal [`apps/self-hosted/LAB-INSTALL.md`](https://github.com/majutsusec/portal/blob/main/apps/self-hosted/LAB-INSTALL.md) on `main` (NMS-80 / ADR-0062).
+- Helm: portal [`apps/self-hosted/HELM-INSTALL.md`](https://github.com/majutsusec/portal/blob/main/apps/self-hosted/HELM-INSTALL.md) on `main` (NMS-195 / ADR-0068). Honest n-1 notes live in sibling `HELM-UPGRADE.md` — this is the first chart; there is no prior Helm revision.
+- Token prefixes: portal [`docs/ADR-0077-token-prefix-migration-mj.md`](https://github.com/majutsusec/portal/blob/main/docs/ADR-0077-token-prefix-migration-mj.md) (`mjlw_` default, legacy `nmlw_` accepted for at least 180 days).
 
 <Warning>
   The compose / chart control-plane database is **Postgres 17**. It is **not** the STIG target. ISSO demo targets stay **Postgres 16** community (engine fixtures), registered separately. Do not point the first scan at the control-plane database.
