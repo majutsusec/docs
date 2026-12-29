@@ -5,29 +5,213 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  merge_group:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
+  workflow-lint:
+    name: workflow-lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install actionlint
+        env:
+          ACTIONLINT_VERSION: "1.7.7"
+          ACTIONLINT_DEST: ${{ runner.temp }}/actionlint-bin
+        run: |
+          chmod +x ./scripts/install-actionlint.sh
+          ./scripts/install-actionlint.sh
+
+      - name: Lint workflows (actionlint)
+        run: |
+          export PATH="${{ runner.temp }}/actionlint-bin:${PATH}"
+          actionlint
+
+      - name: Reject pull_request_target workflows
+        run: python3 scripts/ci-forbid-pull-request-target.py
+
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.scope.outputs.docs_only }}
+      full_ci: ${{ steps.scope.outputs.full_ci }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve diff base
+        id: diff_base
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          MERGE_BASE: ${{ github.event.merge_group.base_sha }}
+          MERGE_HEAD: ${{ github.event.merge_group.head_sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          base=""
+          head="${GITHUB_SHA}"
+          case "${EVENT_NAME}" in
+            pull_request)
+              base="${PR_BASE}"
+              head="${PR_HEAD}"
+              ;;
+            merge_group)
+              base="${MERGE_BASE}"
+              head="${MERGE_HEAD}"
+              ;;
+            push)
+              base="${PUSH_BEFORE}"
+              ;;
+          esac
+          if [ -n "${base}" ] && [ "${base}" != "0000000000000000000000000000000000000000" ]; then
+            if ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+              git fetch --no-tags --depth=1 origin "${base}" || true
+            fi
+          fi
+          merge_base=""
+          if [ -n "${base}" ] && [ -n "${head}" ]; then
+            merge_base="$(git merge-base "${base}" "${head}" 2>/dev/null || true)"
+          fi
+          {
+            echo "base=${base}"
+            echo "head=${head}"
+            echo "merge_base=${merge_base}"
+          } >> "${GITHUB_OUTPUT}"
+
+      - name: Classify changed paths (scope script from base ref)
+        id: scope
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          SCOPE_BASE_SHA: ${{ steps.diff_base.outputs.base }}
+          SCOPE_HEAD_SHA: ${{ steps.diff_base.outputs.head }}
+          SCOPE_MERGE_BASE_SHA: ${{ steps.diff_base.outputs.merge_base }}
+        run: |
+          set -euo pipefail
+          script_ref="${SCOPE_BASE_SHA}"
+          if [ -z "${script_ref}" ] || [ "${script_ref}" = "0000000000000000000000000000000000000000" ]; then
+            script_ref="${GITHUB_SHA}"
+          fi
+          if ! git cat-file -e "${script_ref}:scripts/ci-change-scope.py" 2>/dev/null; then
+            script_ref="${GITHUB_SHA}"
+          fi
+          git show "${script_ref}:scripts/ci-change-scope.py" > "${RUNNER_TEMP}/ci-change-scope.py"
+          python3 "${RUNNER_TEMP}/ci-change-scope.py"
+
   validate:
     name: validate
+    needs: changes
+    if: >-
+      ${{ always() && needs.changes.result != 'cancelled' }}
     runs-on: ubuntu-latest
     env:
       MINTLIFY_TELEMETRY_DISABLED: "1"
       DO_NOT_TRACK: "1"
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - name: Changes job must succeed
+        if: ${{ needs.changes.result != 'success' }}
+        run: |
+          echo "changes job failed; validate cannot run."
+          exit 1
+
+      - name: Checkout
+        if: ${{ needs.changes.result == 'success' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Restore npm cache
+        if: ${{ needs.changes.result == 'success' }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-docs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            npm-docs-${{ runner.os }}-
+
+      - name: Setup Node.js
+        if: ${{ needs.changes.result == 'success' }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
+
       - name: Install Mintlify CLI
-        run: npm install -g mint@4.3.121
+        if: ${{ needs.changes.result == 'success' }}
+        run: npm ci
+
       - name: Validate Mintlify site
-        run: mint validate
+        if: ${{ needs.changes.result == 'success' }}
+        run: npm run validate
+
       - name: Check internal links and snippets
-        run: mint broken-links --check-anchors --check-snippets
+        if: ${{ needs.changes.result == 'success' }}
+        run: npm run broken-links
+
+      - name: Save npm cache
+        if: >-
+          ${{ github.ref == 'refs/heads/main' && needs.changes.result == 'success' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-docs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+  ci-gate:
+    name: ci-gate
+    if: always()
+    needs:
+      - workflow-lint
+      - changes
+      - validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce merge gate
+        env:
+          DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+          DRAFT_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == true }}
+          CHANGES_OK: ${{ needs.changes.result }}
+          WORKFLOW_LINT: ${{ needs.workflow-lint.result }}
+          VALIDATE: ${{ needs.validate.result }}
+        run: |
+          set -euo pipefail
+          fail() { echo "$1"; exit 1; }
+
+          if [ "${CHANGES_OK}" != "success" ]; then
+            fail "changes job must succeed (got ${CHANGES_OK})."
+          fi
+
+          if [ "${WORKFLOW_LINT}" != "success" ]; then
+            fail "workflow-lint must succeed (got ${WORKFLOW_LINT})."
+          fi
+
+          if [ "${VALIDATE}" != "success" ]; then
+            fail "validate (mint validate + link check) must succeed (got ${VALIDATE})."
+          fi
+
+          if [ "${DOCS_ONLY}" = "true" ]; then
+            echo "ci-gate: docs-only diff; validate ran full Mintlify checks."
+          fi
+
+          if [ "${DRAFT_PR}" = "true" ]; then
+            echo "ci-gate: draft PR — validate still ran; gate satisfied."
+          fi
+
+          echo "ci-gate: all merge constraints satisfied."
