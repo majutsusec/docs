@@ -5,13 +5,16 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  merge_group:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   validate:
@@ -21,13 +24,67 @@ jobs:
       MINTLIFY_TELEMETRY_DISABLED: "1"
       DO_NOT_TRACK: "1"
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install actionlint
+        env:
+          ACTIONLINT_VERSION: "1.7.7"
+          ACTIONLINT_DEST: ${{ runner.temp }}/actionlint-bin
+        run: |
+          chmod +x ./scripts/install-actionlint.sh
+          ./scripts/install-actionlint.sh
+
+      - name: Lint workflows (actionlint)
+        run: |
+          export PATH="${{ runner.temp }}/actionlint-bin:${PATH}"
+          actionlint
+
+      - name: Reject pull_request_target workflows
+        run: python3 scripts/ci-forbid-pull-request-target.py
+
+      - name: Install Gitleaks
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+          GITLEAKS_DEST: ${{ runner.temp }}/gitleaks-bin
+        run: |
+          chmod +x ./scripts/install-gitleaks.sh
+          ./scripts/install-gitleaks.sh
+
+      - name: Scan for secrets
+        run: |
+          set -euo pipefail
+          export PATH="${{ runner.temp }}/gitleaks-bin:${PATH}"
+          ./scripts/secret-scan.sh
+
+      - name: Restore npm cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-docs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            npm-docs-${{ runner.os }}-
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
+
       - name: Install Mintlify CLI
-        run: npm install -g mint@4.3.121
+        run: npm ci
+
       - name: Validate Mintlify site
-        run: mint validate
+        run: npm run validate
+
       - name: Check internal links and snippets
-        run: mint broken-links --check-anchors --check-snippets
+        run: npm run broken-links
+
+      - name: Save npm cache
+        if: ${{ github.ref == 'refs/heads/main' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-docs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}

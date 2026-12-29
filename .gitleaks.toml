@@ -1,0 +1,23 @@
+# Gitleaks config for majutsusec/docs (shared Majutsu credential stems).
+#
+# [extend] sets useDefault = false. scripts/secret-scan.sh runs the built-in
+# rules in a second pass.
+
+title = "docs"
+
+[extend]
+useDefault = false
+
+[allowlist]
+description = "Dependencies"
+regexTarget = "match"
+paths = [
+  '''(^|/)node_modules/''',
+]
+
+[[rules]]
+id = "majutsu-credential-token"
+description = "Majutsu credential stem plus a 43-character base64url body."
+regex = '''(?:^|[^A-Za-z0-9_-])((?:(?:nms_|nmlw_|nmsp_|nmdp_|mjpa_|mjlw_|mjsp_|mjdp_)[A-Za-z0-9_-]{0,42}(?:(?:(?:nms_|nmlw_|nmsp_|nmdp_|mjpa_|mjlw_|mjsp_|mjdp_)[A-Za-z0-9_-]{43})+))|(?:(?:nms_|nmlw_|nmsp_|nmdp_|mjpa_|mjlw_|mjsp_|mjdp_)[A-Za-z0-9_-]{44,}?(?:(?:(?:nms_|nmlw_|nmsp_|nmdp_|mjpa_|mjlw_|mjsp_|mjdp_)[A-Za-z0-9_-]{43})+))|(?:(?:(?:nms_|nmlw_|nmsp_|nmdp_|mjpa_|mjlw_|mjsp_|mjdp_)[A-Za-z0-9_-]{43})+))'''
+secretGroup = 1
+keywords = ["nms_", "nmlw_", "nmsp_", "nmdp_", "mjpa_", "mjlw_", "mjsp_", "mjdp_"]
