@@ -87,14 +87,14 @@ jobs:
               git fetch --no-tags --depth=1 origin "${base}" || true
             fi
           fi
-          merge_base=""
+          diff_merge_base=""
           if [ -n "${base}" ] && [ -n "${head}" ]; then
-            merge_base="$(git merge-base "${base}" "${head}" 2>/dev/null || true)"
+            diff_merge_base="$(git merge-base "${base}" "${head}" 2>/dev/null || true)"
           fi
           {
             echo "base=${base}"
             echo "head=${head}"
-            echo "merge_base=${merge_base}"
+            echo "merge_base=${diff_merge_base}"
           } >> "${GITHUB_OUTPUT}"
 
       - name: Classify changed paths (scope script from base ref)
