@@ -1,6 +1,6 @@
 # Agent guide — majutsusec/docs
 
-Public **Mintlify** customer documentation for Majutsu (first-scan path, self-hosted lab guides). There is no application runtime in this repository—only MDX pages, `docs.json`, and CI that runs `mint validate` plus link checks.
+Public **Mintlify** customer documentation for Majutsu (first-scan path, self-hosted lab guides). There is no application runtime in this repository—only MDX pages, `docs.json`, and CI that runs workflow lint plus Mintlify validation in a single **`validate`** job.
 
 ## Layout
 
@@ -8,8 +8,7 @@ Public **Mintlify** customer documentation for Majutsu (first-scan path, self-ho
 | --- | --- |
 | `docs.json` | Mintlify navigation and site config |
 | `index.mdx`, `first-scan/`, `self-hosted/`, `architecture/`, `snippets/` | Customer-facing pages |
-| `.github/workflows/ci.yml` | CI (workflow lint, change scope, Mintlify validate) |
-| `scripts/ci-change-scope.py` | Classifies PR diffs for NMS-652 (`docs_only`); run from **base ref** in CI |
+| `.github/workflows/ci.yml` | Single-job CI: actionlint, `pull_request_target` ban, `mint validate`, link check |
 
 ## Prerequisites
 
@@ -24,7 +23,6 @@ From the repo root:
 npm ci
 npm run validate
 npm run broken-links
-python3 scripts/ci-change-scope.py --self-test
 python3 scripts/ci-forbid-pull-request-target.py
 ./scripts/install-actionlint.sh   # ACTIONLINT_DEST=$HOME/.local/bin ACTIONLINT_VERSION=1.7.7
 actionlint .github/workflows/
@@ -34,7 +32,7 @@ There is no `secret-scan` job in this repo yet; if one is added, run the same sc
 
 ### Pre-push checks (NMS-652)
 
-Before `git push`, run the commands above and fix failures in **one** push to avoid redundant GitHub Actions minutes. Local runs do not replace CI. Do not use `git commit --no-verify`. Changes to `AGENTS.md` or workflow/lockfile paths always run full CI scope (`docs_only=false`).
+Before `git push`, run the commands above and fix failures in **one** push to avoid redundant GitHub Actions minutes (each job bills at least one minute). Local runs do not replace CI. Do not use `git commit --no-verify`.
 
 ## Scope discipline
 
