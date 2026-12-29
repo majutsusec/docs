@@ -27,6 +27,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Install actionlint
@@ -44,6 +45,20 @@ jobs:
 
       - name: Reject pull_request_target workflows
         run: python3 scripts/ci-forbid-pull-request-target.py
+
+      - name: Install Gitleaks
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+          GITLEAKS_DEST: ${{ runner.temp }}/gitleaks-bin
+        run: |
+          chmod +x ./scripts/install-gitleaks.sh
+          ./scripts/install-gitleaks.sh
+
+      - name: Scan for secrets
+        run: |
+          set -euo pipefail
+          export PATH="${{ runner.temp }}/gitleaks-bin:${PATH}"
+          ./scripts/secret-scan.sh
 
       - name: Restore npm cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
